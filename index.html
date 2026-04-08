@@ -1,0 +1,2457 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Baby Shopping List</title>
+  <style>
+    /* === Reset & Base === */
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    :root {
+      --primary: #6c5ce7;
+      --primary-light: #a29bfe;
+      --primary-dark: #5241c5;
+      --success: #00b894;
+      --danger: #e17055;
+      --danger-dark: #c0392b;
+      --warning: #fdcb6e;
+      --bg: #f8f9fa;
+      --card-bg: #ffffff;
+      --text: #2d3436;
+      --text-muted: #636e72;
+      --border: #dfe6e9;
+      --shadow: 0 2px 12px rgba(0,0,0,0.08);
+      --radius: 10px;
+      --font: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    }
+
+    body {
+      font-family: var(--font);
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      min-height: 100vh;
+    }
+
+    /* === Login Modal === */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.55);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 1000;
+      backdrop-filter: blur(4px);
+    }
+
+    .modal-overlay.hidden {
+      display: none;
+    }
+
+    .login-modal {
+      background: var(--card-bg);
+      border-radius: var(--radius);
+      padding: 2.5rem 2rem;
+      width: 90%;
+      max-width: 380px;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.2);
+      text-align: center;
+    }
+
+    .login-modal h2 {
+      font-size: 1.5rem;
+      margin-bottom: 0.3rem;
+      color: var(--primary);
+    }
+
+    .login-modal .subtitle {
+      color: var(--text-muted);
+      font-size: 0.9rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .login-modal .emoji {
+      font-size: 2.5rem;
+      margin-bottom: 0.5rem;
+    }
+
+    .form-group {
+      margin-bottom: 1rem;
+      text-align: left;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 0.85rem;
+      font-weight: 600;
+      margin-bottom: 0.3rem;
+      color: var(--text-muted);
+    }
+
+    .form-group input,
+    .form-group select,
+    .form-group textarea {
+      width: 100%;
+      padding: 0.6rem 0.8rem;
+      border: 1.5px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.95rem;
+      font-family: var(--font);
+      transition: border-color 0.2s;
+      background: #fff;
+    }
+
+    .form-group input:focus,
+    .form-group select:focus,
+    .form-group textarea:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(108,92,231,0.12);
+    }
+
+    .form-group textarea {
+      resize: vertical;
+      min-height: 60px;
+    }
+
+    .login-error {
+      color: var(--danger);
+      font-size: 0.85rem;
+      min-height: 1.2rem;
+      margin-bottom: 0.5rem;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.4rem;
+      padding: 0.6rem 1.2rem;
+      border: none;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+      font-family: var(--font);
+    }
+
+    .btn:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+    }
+
+    .btn:active {
+      transform: translateY(0);
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-dark);
+    }
+
+    .btn-success {
+      background: var(--success);
+      color: #fff;
+    }
+
+    .btn-danger {
+      background: var(--danger);
+      color: #fff;
+    }
+
+    .btn-danger:hover {
+      background: var(--danger-dark);
+    }
+
+    .btn-outline {
+      background: transparent;
+      color: var(--primary);
+      border: 1.5px solid var(--primary);
+    }
+
+    .btn-outline:hover {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    .btn-sm {
+      padding: 0.35rem 0.7rem;
+      font-size: 0.8rem;
+    }
+
+    .btn-block {
+      width: 100%;
+    }
+
+    /* === Header === */
+    .header {
+      background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+      color: #fff;
+      padding: 1.2rem 1.5rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      box-shadow: 0 4px 20px rgba(108,92,231,0.3);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+
+    .header h1 {
+      font-size: 1.3rem;
+      font-weight: 700;
+    }
+
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+    }
+
+    .stats-badge {
+      background: rgba(255,255,255,0.2);
+      padding: 0.3rem 0.8rem;
+      border-radius: 20px;
+      font-size: 0.8rem;
+      font-weight: 600;
+    }
+
+    .btn-logout {
+      background: rgba(255,255,255,0.15);
+      color: #fff;
+      border: 1px solid rgba(255,255,255,0.3);
+      padding: 0.4rem 0.8rem;
+      border-radius: 8px;
+      font-size: 0.8rem;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+
+    .btn-logout:hover {
+      background: rgba(255,255,255,0.3);
+    }
+
+    /* === Language Toggle === */
+    .lang-toggle {
+      display: flex;
+      align-items: center;
+      background: rgba(255,255,255,0.12);
+      border: 1px solid rgba(255,255,255,0.25);
+      border-radius: 20px;
+      overflow: hidden;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .lang-option {
+      padding: 0.3rem 0.6rem;
+      color: rgba(255,255,255,0.6);
+      transition: all 0.2s;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .lang-option.active {
+      background: rgba(255,255,255,0.25);
+      color: #fff;
+    }
+
+    .lang-option:hover:not(.active) {
+      color: rgba(255,255,255,0.85);
+    }
+
+    /* === RTL Support === */
+    html[dir="rtl"] body {
+      direction: rtl;
+      text-align: right;
+    }
+
+    html[dir="rtl"] .item-card {
+      flex-direction: row-reverse;
+    }
+
+    html[dir="rtl"] .item-notes {
+      border-left: none;
+      border-right: 2px solid var(--border);
+      padding-left: 0;
+      padding-right: 0.5rem;
+    }
+
+    html[dir="rtl"] .search-box::before {
+      left: auto;
+      right: 0.7rem;
+    }
+
+    html[dir="rtl"] .search-box input {
+      padding: 0.55rem 2.2rem 0.55rem 0.8rem;
+    }
+
+    html[dir="rtl"] .category-header {
+      flex-direction: row-reverse;
+    }
+
+    html[dir="rtl"] .category-header h2 {
+      text-align: right;
+    }
+
+    html[dir="rtl"] .item-actions {
+      flex-direction: row-reverse;
+    }
+
+    html[dir="rtl"] .header {
+      flex-direction: row-reverse;
+    }
+
+    html[dir="rtl"] .header-right {
+      flex-direction: row-reverse;
+    }
+
+    html[dir="rtl"] .modal-actions {
+      flex-direction: row-reverse;
+    }
+
+    html[dir="rtl"] .form-group {
+      text-align: right;
+    }
+
+    html[dir="rtl"] .price-summary {
+      direction: rtl;
+    }
+
+    /* === Toolbar === */
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.7rem;
+      padding: 1rem 1.5rem;
+      background: var(--card-bg);
+      border-bottom: 1px solid var(--border);
+      align-items: center;
+    }
+
+    .search-box {
+      flex: 1;
+      min-width: 180px;
+      position: relative;
+    }
+
+    .search-box input {
+      width: 100%;
+      padding: 0.55rem 0.8rem 0.55rem 2.2rem;
+      border: 1.5px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.9rem;
+      font-family: var(--font);
+    }
+
+    .search-box input:focus {
+      outline: none;
+      border-color: var(--primary);
+    }
+
+    .search-box::before {
+      content: '\1F50D';
+      position: absolute;
+      left: 0.7rem;
+      top: 50%;
+      transform: translateY(-50%);
+      font-size: 0.85rem;
+    }
+
+    .filter-select {
+      padding: 0.55rem 0.8rem;
+      border: 1.5px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.9rem;
+      font-family: var(--font);
+      background: #fff;
+      cursor: pointer;
+    }
+
+    .filter-select:focus {
+      outline: none;
+      border-color: var(--primary);
+    }
+
+    /* === Main Content === */
+    .main-content {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 1.5rem;
+    }
+
+    .main-content.hidden {
+      display: none;
+    }
+
+    /* === Price Summary Bar === */
+    .price-summary-bar {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 1rem 1.5rem 0;
+    }
+
+    .price-summary {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1rem;
+      background: linear-gradient(135deg, #f8f4ff, #eef0ff);
+      border: 1.5px solid var(--primary-light);
+      border-radius: var(--radius);
+      padding: 1rem 1.5rem;
+      align-items: center;
+    }
+
+    .price-summary-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      min-width: 100px;
+    }
+
+    .price-summary-item .label {
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .price-summary-item .value {
+      font-size: 1.3rem;
+      font-weight: 800;
+      color: var(--primary-dark);
+    }
+
+    .price-summary-item .value.success {
+      color: var(--success);
+    }
+
+    .price-summary-item .value.muted {
+      color: var(--text-muted);
+    }
+
+    .price-summary-divider {
+      width: 1px;
+      height: 36px;
+      background: var(--primary-light);
+    }
+
+    .price-summary-progress {
+      flex: 1;
+      min-width: 140px;
+      display: flex;
+      flex-direction: column;
+      gap: 0.3rem;
+    }
+
+    .progress-bar-bg {
+      width: 100%;
+      height: 8px;
+      background: rgba(162,155,254,0.25);
+      border-radius: 4px;
+      overflow: hidden;
+    }
+
+    .progress-bar-fill {
+      height: 100%;
+      background: var(--success);
+      border-radius: 4px;
+      transition: width 0.4s ease;
+    }
+
+    .progress-label {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      text-align: center;
+    }
+
+    /* === Category Group === */
+    .category-group {
+      margin-bottom: 1.5rem;
+    }
+
+    .category-header {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      margin-bottom: 0.7rem;
+      padding: 0.5rem 0.6rem 0.5rem 0.4rem;
+      border-bottom: 2px solid var(--primary-light);
+      cursor: pointer;
+      user-select: none;
+      border-radius: 6px 6px 0 0;
+      transition: background 0.15s;
+    }
+
+    .category-header:hover {
+      background: rgba(162,155,254,0.08);
+    }
+
+    .category-header h2 {
+      font-size: 1.1rem;
+      color: var(--primary-dark);
+      flex: 1;
+    }
+
+    .category-count {
+      background: var(--primary-light);
+      color: #fff;
+      font-size: 0.75rem;
+      padding: 0.15rem 0.5rem;
+      border-radius: 12px;
+      font-weight: 600;
+    }
+
+    .category-price {
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--primary-dark);
+      margin-left: 0.3rem;
+    }
+
+    .collapse-arrow {
+      font-size: 0.7rem;
+      transition: transform 0.25s ease;
+      color: var(--text-muted);
+      margin-left: 0.2rem;
+    }
+
+    .category-group.collapsed .collapse-arrow {
+      transform: rotate(-90deg);
+    }
+
+    .category-group.collapsed .items-grid {
+      display: none;
+    }
+
+    /* === Item Cards === */
+    .items-grid {
+      display: grid;
+      gap: 0.6rem;
+    }
+
+    .item-card {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1rem 1.2rem;
+      display: flex;
+      align-items: flex-start;
+      gap: 0.8rem;
+      transition: all 0.2s;
+      box-shadow: var(--shadow);
+    }
+
+    .item-card:hover {
+      border-color: var(--primary-light);
+      box-shadow: 0 4px 16px rgba(108,92,231,0.1);
+    }
+
+    .item-card.purchased {
+      background: #f0fdf4;
+      border-color: #bbf7d0;
+      opacity: 0.85;
+    }
+
+    .item-card.purchased .item-name {
+      text-decoration: line-through;
+      color: var(--text-muted);
+    }
+
+    .item-checkbox {
+      flex-shrink: 0;
+      margin-top: 0.2rem;
+    }
+
+    .item-checkbox input[type="checkbox"] {
+      width: 20px;
+      height: 20px;
+      accent-color: var(--success);
+      cursor: pointer;
+    }
+
+    .item-body {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .item-name {
+      font-weight: 600;
+      font-size: 1rem;
+      margin-bottom: 0.2rem;
+    }
+
+    .item-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      margin-bottom: 0.3rem;
+    }
+
+    .item-meta span {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.2rem;
+    }
+
+    .item-notes {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      line-height: 1.4;
+      margin-top: 0.3rem;
+      border-left: 2px solid var(--border);
+      padding-left: 0.5rem;
+    }
+
+    .item-actions {
+      flex-shrink: 0;
+      display: flex;
+      gap: 0.3rem;
+    }
+
+    .priority-badge {
+      font-size: 0.7rem;
+      padding: 0.1rem 0.5rem;
+      border-radius: 10px;
+      font-weight: 600;
+      text-transform: uppercase;
+    }
+
+    .priority-high {
+      background: #ffeef0;
+      color: var(--danger);
+    }
+
+    .priority-normal {
+      background: #eef0ff;
+      color: var(--primary);
+    }
+
+    .priority-low {
+      background: #f0f0f0;
+      color: #999;
+    }
+
+    .price-tag {
+      font-weight: 700;
+      color: var(--primary-dark);
+      background: #f0eeff;
+      padding: 0.05rem 0.45rem;
+      border-radius: 6px;
+    }
+
+    .price-tag.no-price {
+      color: var(--text-muted);
+      background: #f0f0f0;
+      font-weight: 500;
+      font-style: italic;
+    }
+
+    /* === Item Form Modal === */
+    .item-modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.55);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 1000;
+      backdrop-filter: blur(4px);
+    }
+
+    .item-modal-overlay.hidden {
+      display: none;
+    }
+
+    .item-modal {
+      background: var(--card-bg);
+      border-radius: var(--radius);
+      padding: 2rem;
+      width: 92%;
+      max-width: 500px;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.2);
+      max-height: 90vh;
+      overflow-y: auto;
+    }
+
+    .item-modal h2 {
+      font-size: 1.3rem;
+      margin-bottom: 1rem;
+      color: var(--primary);
+    }
+
+    .modal-actions {
+      display: flex;
+      gap: 0.7rem;
+      margin-top: 1.2rem;
+      justify-content: flex-end;
+    }
+
+    /* === Empty State === */
+    .empty-state {
+      text-align: center;
+      padding: 3rem 1rem;
+      color: var(--text-muted);
+    }
+
+    .empty-state .emoji-large {
+      font-size: 3rem;
+      margin-bottom: 0.5rem;
+    }
+
+    .empty-state p {
+      font-size: 1rem;
+    }
+
+    /* === Toast Notifications === */
+    .toast-container {
+      position: fixed;
+      bottom: 1.5rem;
+      right: 1.5rem;
+      z-index: 2000;
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+
+    .toast {
+      background: var(--text);
+      color: #fff;
+      padding: 0.7rem 1.2rem;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      box-shadow: 0 6px 20px rgba(0,0,0,0.2);
+      animation: toastIn 0.3s ease;
+    }
+
+    .toast.success {
+      background: var(--success);
+    }
+
+    .toast.error {
+      background: var(--danger);
+    }
+
+    @keyframes toastIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* === Confirm Dialog === */
+    .confirm-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.55);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 1100;
+    }
+
+    .confirm-overlay.hidden {
+      display: none;
+    }
+
+    .confirm-box {
+      background: var(--card-bg);
+      border-radius: var(--radius);
+      padding: 2rem;
+      width: 90%;
+      max-width: 360px;
+      text-align: center;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.2);
+    }
+
+    .confirm-box p {
+      margin-bottom: 1.2rem;
+      font-size: 1rem;
+    }
+
+    .confirm-actions {
+      display: flex;
+      gap: 0.7rem;
+      justify-content: center;
+    }
+
+    /* === Responsive === */
+    @media (max-width: 600px) {
+      .header {
+        flex-direction: column;
+        gap: 0.5rem;
+        text-align: center;
+      }
+
+      .toolbar {
+        flex-direction: column;
+      }
+
+      .search-box {
+        min-width: 100%;
+      }
+
+      .filter-select {
+        width: 100%;
+      }
+
+      .item-card {
+        flex-direction: column;
+      }
+
+      .item-actions {
+        align-self: flex-end;
+      }
+
+      .main-content {
+        padding: 1rem;
+      }
+
+      .price-summary {
+        flex-direction: column;
+        text-align: center;
+        gap: 0.6rem;
+      }
+
+      .price-summary-divider {
+        width: 60%;
+        height: 1px;
+      }
+
+      .price-summary-bar {
+        padding: 0.7rem 1rem 0;
+      }
+    }
+  </style>
+</head>
+<body>
+
+<!-- Login Modal -->
+<div id="loginOverlay" class="modal-overlay">
+  <div class="login-modal">
+    <div class="emoji">👶</div>
+    <h2 id="loginTitle">Login</h2>
+    <p class="subtitle" id="loginSubtitle">Baby Shopping List</p>
+    <div class="login-error" id="loginError"></div>
+    <div class="form-group">
+      <label for="username" id="usernameLbl">Username</label>
+      <input type="text" id="username" placeholder="admin">
+    </div>
+    <div class="form-group">
+      <label for="password" id="passwordLbl">Password</label>
+      <input type="password" id="password" placeholder="">
+    </div>
+    <button class="btn btn-primary btn-block" id="loginBtn" onclick="app.login()">Login</button>
+  </div>
+</div>
+
+<!-- Header -->
+<div id="header" class="header hidden">
+  <h1 id="appTitle">Baby Shopping List</h1>
+  <div class="header-right">
+    <div class="lang-toggle">
+      <span class="lang-option active" id="langEn" onclick="app.setLanguage('en')">EN</span>
+      <span class="lang-option" id="langHe" onclick="app.setLanguage('he')">HE</span>
+    </div>
+    <div class="stats-badge" id="statsLabel"></div>
+    <button class="btn-logout" id="logoutBtn" onclick="app.logout()">Logout</button>
+  </div>
+</div>
+
+<!-- Price Summary Bar -->
+<div id="priceSummaryBar" class="price-summary-bar hidden">
+  <div class="price-summary">
+    <div class="price-summary-item">
+      <div class="label" id="totalLabel">Total Estimated</div>
+      <div class="value" id="totalValue">₪0</div>
+    </div>
+    <div class="price-summary-divider"></div>
+    <div class="price-summary-item">
+      <div class="label" id="purchasedLabel">Purchased</div>
+      <div class="value success" id="purchasedValue">₪0</div>
+    </div>
+    <div class="price-summary-divider"></div>
+    <div class="price-summary-item">
+      <div class="label" id="remainingLabel">Remaining</div>
+      <div class="value" id="remainingValue">₪0</div>
+    </div>
+    <div class="price-summary-divider"></div>
+    <div class="price-summary-item">
+      <div class="label" id="noPriceLabel">No Price</div>
+      <div class="value muted" id="noPriceValue">0</div>
+    </div>
+    <div class="price-summary-progress">
+      <div class="progress-bar-bg">
+        <div class="progress-bar-fill" id="progressBarFill" style="width: 0%"></div>
+      </div>
+      <div class="progress-label" id="progressLabel">0% of items purchased</div>
+    </div>
+  </div>
+</div>
+
+<!-- Toolbar -->
+<div id="toolbar" class="toolbar hidden">
+  <div class="search-box">
+    <input type="text" id="searchInput" placeholder="Search..." onkeyup="app.applyFilters()">
+  </div>
+  <select id="filterCategory" class="filter-select" onchange="app.applyFilters()">
+    <option value="">All Categories</option>
+  </select>
+  <select id="filterStore" class="filter-select" onchange="app.applyFilters()">
+    <option value="">All Stores</option>
+  </select>
+  <select id="filterStatus" class="filter-select" onchange="app.applyFilters()">
+    <option value="">All Status</option>
+    <option value="not-purchased">Not Purchased</option>
+    <option value="purchased">Purchased</option>
+  </select>
+  <select id="sortBy" class="filter-select" onchange="app.applyFilters()">
+    <option value="category">Sort by Category</option>
+    <option value="name">Sort by Name</option>
+    <option value="status">Sort by Status</option>
+    <option value="priority">Sort by Priority</option>
+  </select>
+  <button class="btn btn-primary btn-sm" id="addItemBtn" onclick="app.openAddModal()">Add Item</button>
+</div>
+
+<!-- Main Content -->
+<div id="mainContent" class="main-content hidden">
+  <div id="categoryContainer"></div>
+</div>
+
+<!-- Item Form Modal -->
+<div id="itemModalOverlay" class="item-modal-overlay hidden">
+  <div class="item-modal">
+    <h2 id="itemModalTitle">Add Item</h2>
+    <div class="form-group">
+      <label for="itemName" id="itemNameLbl">Item Name</label>
+      <input type="text" id="itemName">
+    </div>
+    <div class="form-group">
+      <label for="itemCategory" id="categoryLbl">Category</label>
+      <select id="itemCategory"></select>
+    </div>
+    <div class="form-group">
+      <label for="itemModel" id="modelLbl">Model / Brand</label>
+      <input type="text" id="itemModel">
+    </div>
+    <div class="form-group">
+      <label for="itemWhere" id="whereLbl">Where to Buy</label>
+      <input type="text" id="itemWhere">
+    </div>
+    <div class="form-group">
+      <label for="itemPrice" id="priceLbl">Price (₪)</label>
+      <input type="number" id="itemPrice" min="0" step="0.01">
+    </div>
+    <div class="form-group">
+      <label for="itemPriority" id="priorityLbl">Priority</label>
+      <select id="itemPriority">
+        <option value="low" id="priorityLow">Low</option>
+        <option value="normal" id="priorityNormal">Normal</option>
+        <option value="high" id="priorityHigh">High</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label for="itemNotes" id="notesLbl">Notes</label>
+      <textarea id="itemNotes"></textarea>
+    </div>
+    <div id="itemNameRequired" class="login-error"></div>
+    <div id="itemCategoryRequired" class="login-error"></div>
+    <div class="modal-actions">
+      <button class="btn btn-outline" id="cancelBtn" onclick="app.closeItemModal()">Cancel</button>
+      <button class="btn btn-primary" id="saveBtn" onclick="app.saveItem()">Save</button>
+    </div>
+  </div>
+</div>
+
+<!-- Confirm Dialog -->
+<div id="confirmOverlay" class="confirm-overlay hidden">
+  <div class="confirm-box">
+    <p id="confirmMessage"></p>
+    <div class="confirm-actions">
+      <button class="btn btn-outline" onclick="app.cancelDelete()">No</button>
+      <button class="btn btn-danger" id="confirmDeleteBtn" onclick="app.confirmDelete()">Yes, Delete</button>
+    </div>
+  </div>
+</div>
+
+<!-- Toast Container -->
+<div id="toastContainer" class="toast-container"></div>
+
+<script>
+  // ===== INITIAL DATA =====
+  const INITIAL_DATA = [
+  {
+    "id": 1,
+    "category": "Nursery",
+    "categoryHe": "חדר",
+    "name": "מיטת תינוק",
+    "model": "",
+    "whereFrom": "",
+    "price": null,
+    "purchased": false,
+    "statusNote": "",
+    "notes": "לא דחוף, אפשר לקנות גם כחבילת לידה שיהיה תואם לשידה ולעיצוב, ממליצה לקנות אחת שהופכת גם למיטת מעבר בהמשך",
+    "priority": "normal",
+    "nameHe": "מיטת תינוק",
+    "nameEn": "Baby Crib"
+  },
+  {
+    "id": 2,
+    "category": "Nursery",
+    "categoryHe": "חדר",
+    "name": "מיטת מטחברת",
+    "model": "",
+    "whereFrom": "",
+    "price": null,
+    "purchased": false,
+    "statusNote": "",
+    "notes": "יש שני סוגי מטחברת, אצלם בערב ואסביר",
+    "priority": "normal",
+    "nameHe": "מיטת מטחברת",
+    "nameEn": "Co-sleeper Bed"
+  },
+  {
+    "id": 3,
+    "category": "Nursery",
+    "categoryHe": "חדר",
+    "name": "מזרן מיטה",
+    "model": "",
+    "whereFrom": "",
+    "price": null,
+    "purchased": false,
+    "statusNote": "",
+    "notes": "תשקיעו, זה משתלם",
+    "priority": "normal",
+    "nameHe": "מזרן מיטה",
+    "nameEn": "Crib Mattress"
+  },
+  {
+    "id": 4,
+    "category": "Nursery",
+    "categoryHe": "חדר",
+    "name": "שידת החתלה",
+    "model": "",
+    "whereFrom": "",
+    "price": null,
+    "purchased": false,
+    "statusNote": "",
+    "notes": "לקנות יחד עם המיטה כדי שיהיה תואם",
+    "priority": "normal",
+    "nameHe": "שידת החתלה",
+    "nameEn": "Changing Dresser"
+  },
+  {
+    "id": 5,
+    "category": "Nursery",
+    "categoryHe": "חדר",
+    "name": "משטח החתלה",
+    "model": "",
+    "whereFrom": "",
+    "price": null,
+    "purchased": false,
+    "statusNote": "",
+    "notes": "ממליצה בחום לרכוש סיליקון ולא בד",
+    "priority": "normal",
+    "nameHe": "משטח החתלה",
+    "nameEn": "Changing Pad"
+  },
+  {
+    "id": 6,
+    "category": "Nursery",
+    "categoryHe": "חדר",
+    "name": "סידנים למיטה",
+    "model": "",
+    "whereFrom": "",
+    "price": null,
+    "purchased": false,
+    "statusNote": "",
+    "notes": "לקנות רק אחרי שבוחרים מיטה כי אני למשל קניתי מיטה גדולה של 70*140 ואז צריך לבדוק שהמצאים תואמים",
+    "priority": "normal",
+    "nameHe": "סידנים למיטה",
+    "nameEn": "Crib Sheets"
+  },
+  {
+    "id": 7,
+    "category": "Nursery",
+    "categoryHe": "חדר",
+    "name": "סדינים למתחברת",
+    "model": "",
+    "whereFrom": "",
+    "price": null,
+    "purchased": false,
+    "statusNote": "ממליצה  להשתמש באלו של המיטה ולא לקנות במיוחד, זה מיותר",
+    "notes": "",
+    "priority": "normal",
+    "nameHe": "סדינים למתחברת",
+    "nameEn": "Co-sleeper Sheets"
+  },
+  {
+    "id": 8,
+    "category": "Nursery",
+    "categoryHe": "חדר",
+    "name": "מוניטור",
+    "model": "nanit",
+    "whereFrom": "קישוור(לא בהכרח הכי זול) קיושר",
+    "price": null,
+    "purchased": false,
+    "statusNote": "",
+    "notes": "ממליצה לרכוש מאמזון, זה קצת קאדר- דברו עם לירן. המוניטור שלנו הוא כמה רמות מעל מה שיש לחברות שלי שרכשו בארץ וקנינו אותו בחצי מחיר",
+    "priority": "normal",
+    "nameHe": "מוניטור",
+    "nameEn": "Baby Monitor"
+  },
+  {
+    "id": 9,
+    "category": "Nursery",
+    "categoryHe": "חדר",
+    "name": "כדור פיזו",
+    "model": "",
+    "whereFrom": "",
+    "price": null,
+    "purchased": false,
+    "statusNote": "",
+    "notes": "תזכירי לי אולי יש לי איך להשיג לך",
+    "priority": "normal",
+    "nameHe": "כדור פיזו",
+    "nameEn": "Physio Ball"
+  },
+  {
+    "id": 10,
+    "category": "Nursery",
+    "categoryHe": "חדר",
+    "name": "כיסא נדנדה",
+    "model": "",
+    "whereFrom": "",
+    "price": null,
+    "purchased": false,
+    "statusNote": "",
+    "notes": "אין צורך באמת. רק עם ממש בא לך",
+    "priority": "normal",
+    "nameHe": "כיסא נדנדה",
+    "nameEn": "Rocking Chair"
+  },
+  {
+    "id": 11,
+    "category": "Stroller & Outing",
+    "categoryHe": "טיול",
+    "name": "עגלה",
+    "model": "",
+    "whereFrom": "",
+    "price": null,
+    "purchased": false,
+    "statusNote": "",
+    "notes": "",
+    "priority": "normal",
+    "nameHe": "עגלה",
+    "nameEn": "Stroller"
+  },
+  {
+    "id": 12,
+    "category": "Stroller & Outing",
+    "categoryHe": "טיול",
+    "name": "תיק החתלה",
+    "model": "",
+    "whereFrom": "",
+    "price": null,
+    "purchased": false,
+    "statusNote": "",
+    "notes": "תיק החתלה זה עניין. אם את מניקה, אז יכולה להסתפק בתיק מעלי בזול. אם את לא מניקה, יש לי המלצה רותחת על תיק לא זול בכלל בארץ (מקרטרס) אבל מדהים שמחזיק מושלם.",
+    "priority": "normal",
+    "nameHe": "תיק החתלה",
+    "nameEn": "Diaper Bag"
+  },
+  {
+    "id": 13,
+    "category": "Stroller & Outing",
+    "categoryHe": "טיול",
+    "name": "סדינים לעגלה",
+    "model": "",
+    "whereFrom": "",
+    "price": null,
+    "purchased": true,
+    "statusNote": "Yaela is bringing",
+    "notes": "",
+    "priority": "normal",
+    "nameHe": "סדינים לעגלה",
+    "nameEn": "Stroller Sheets"
+  },
+  {
+    "id": 14,
+    "category": "Stroller & Outing",
+    "categoryHe": "טיול",
+    "name": "מובייל",
+    "model": "",
+    "whereFrom": "",
+    "price": null,
+    "purchased": true,
+    "statusNote": "Yaela is bringing",
+    "notes": "",
+    "priority": "normal",
+    "nameHe": "מובייל",
+    "nameEn": "Mobile"
+  },
+  {
+    "id": 15,
+    "category": "Stroller & Outing",
+    "categoryHe": "טיול",
+    "name": "שמיכה לעגלה",
+    "model": "",
+    "whereFrom": "",
+    "price": null,
+    "purchased": true,
+    "statusNote": "Yaela is bringing",
+    "notes": "",
+    "priority": "normal",
+    "nameHe": "שמיכה לעגלה",
+    "nameEn": "Stroller Blanket"
+  },
+  {
+    "id": 16,
+    "category": "Stroller & Outing",
+    "categoryHe": "טיול",
+    "name": "קופסא למוצצים",
+    "model": "",
+    "whereFrom": "",
+    "price": null,
+    "purchased": true,
+    "statusNote": "Yaela is bringing",
+    "notes": "",
+    "priority": "normal",
+    "nameHe": "קופסא למוצצים",
+    "nameEn": "Pacifier Box"
+  },
+  {
+    "id": 17,
+    "category": "Stroller & Outing",
+    "categoryHe": "טיול",
+    "name": "מנשא",
+    "model": "",
+    "whereFrom": "",
+    "price": null,
+    "purchased": true,
+    "statusNote": "Yaela is bringing",
+    "notes": "אני מביאה לך את הלאמר שלי שהוא מושלם בעיני ל-3 חודשים הראשונים. לדעתי אחרי ה-3 חודשים אוכל גם להביא לך את הארגו החדש הורוד שלי שהוא שלמות. אם את רוצה להשקיע יש לי המלצות למנשאים מושלמים ויקרים להחריד -700-800 ש\"ח אבל כאלה שראיתי אצל חברות וקינאתי רצח. אם את רוצה להזמין לעצמך ארגו חדש יש לי קישור לאלי למנשאים מקוריים ברבע מחיר מהארץ. מה שבטוח - לא לקנות בייביורן, להקפיד על מנשא פיזיולוגי. כל מנשא שהוא לא בד, הייתי ממליצה לך רק מ-3 חודשים או ממשקל של 5 ק\"ג.",
+    "priority": "normal",
+    "nameHe": "מנשא",
+    "nameEn": "Baby Carrier"
+  },
+  {
+    "id": 18,
+    "category": "Car",
+    "categoryHe": "רכב",
+    "name": "מושב בטיחות",
+    "model": "",
+    "whereFrom": "",
+    "price": null,
+    "purchased": false,
+    "statusNote": "",
+    "notes": "",
+    "priority": "normal",
+    "nameHe": "מושב בטיחות",
+    "nameEn": "Car Seat"
+  },
+  {
+    "id": 19,
+    "category": "Car",
+    "categoryHe": "רכב",
+    "name": "צלון לרכב",
+    "model": "",
+    "whereFrom": "",
+    "price": null,
+    "purchased": false,
+    "statusNote": "",
+    "notes": "תקני במקס סטוק או משהו, חארם להשקיע כסף. אני אמא שוקעת ושמתי לילדים פשוט טטרה",
+    "priority": "normal",
+    "nameHe": "צלון לרכב",
+    "nameEn": "Car Sun Shade"
+  },
+  {
+    "id": 20,
+    "category": "Car",
+    "categoryHe": "רכב",
+    "name": "בסיס לסלקל",
+    "model": "",
+    "whereFrom": "",
+    "price": null,
+    "purchased": false,
+    "statusNote": "",
+    "notes": "אין צורך, ואין צורך בסלקל",
+    "priority": "normal",
+    "nameHe": "בסיס לסלקל",
+    "nameEn": "Car Seat Base"
+  },
+  {
+    "id": 21,
+    "category": "Initial Clothing",
+    "categoryHe": "ביגוד ראשוני",
+    "name": "6 בגדי גוף מעטפת",
+    "model": "",
+    "whereFrom": "",
+    "price": null,
+    "purchased": false,
+    "statusNote": "",
+    "notes": "אין צורך בביגוד ראשוני. א. יש לך מלא ממני, ב. אמא רוצה לקנות לך",
+    "priority": "normal",
+    "nameHe": "6 בגדי גוף מעטפת",
+    "nameEn": "6 Wrap Bodysuits"
+  },
+  {
+    "id": 22,
+    "category": "Initial Clothing",
+    "categoryHe": "ביגוד ראשוני",
+    "name": "6 רגליות",
+    "model": "",
+    "whereFrom": "",
+    "price": null,
+    "purchased": false,
+    "statusNote": "",
+    "notes": "",
+    "priority": "normal",
+    "nameHe": "6 רגליות",
+    "nameEn": "6 Footies / Sleepers"
+  },
+  {
+    "id": 23,
+    "category": "Initial Clothing",
+    "categoryHe": "ביגוד ראשוני",
+    "name": "חליפה",
+    "model": "",
+    "whereFrom": "",
+    "price": null,
+    "purchased": false,
+    "statusNote": "",
+    "notes": "",
+    "priority": "normal",
+    "nameHe": "חליפה",
+    "nameEn": "Outfit / Suit"
+  },
+  {
+    "id": 24,
+    "category": "Initial Clothing",
+    "categoryHe": "ביגוד ראשוני",
+    "name": "3 אובר-רוליים שונים",
+    "model": "",
+    "whereFrom": "",
+    "price": null,
+    "purchased": false,
+    "statusNote": "",
+    "notes": "",
+    "priority": "normal",
+    "nameHe": "3 אובר-רוליים שונים",
+    "nameEn": "3 Different Overalls"
+  },
+  {
+    "id": 25,
+    "category": "Initial Clothing",
+    "categoryHe": "ביגוד ראשוני",
+    "name": "כובע",
+    "model": "",
+    "whereFrom": "",
+    "price": null,
+    "purchased": false,
+    "statusNote": "",
+    "notes": "",
+    "priority": "normal",
+    "nameHe": "כובע",
+    "nameEn": "Hat"
+  },
+  {
+    "id": 26,
+    "category": "Initial Clothing",
+    "categoryHe": "ביגוד ראשוני",
+    "name": "גרביים",
+    "model": "",
+    "whereFrom": "",
+    "price": null,
+    "purchased": false,
+    "statusNote": "",
+    "notes": "",
+    "priority": "normal",
+    "nameHe": "גרביים",
+    "nameEn": "Socks"
+  },
+  {
+    "id": 27,
+    "category": "Bathing",
+    "categoryHe": "רחצה",
+    "name": "אמבטיה + מעמד",
+    "model": "",
+    "whereFrom": "KSP",
+    "price": null,
+    "purchased": false,
+    "statusNote": "",
+    "notes": "אני אישית ממליצה לקנות את הפושטית ולא להסתבך",
+    "priority": "normal",
+    "nameHe": "אמבטיה + מעמד",
+    "nameEn": "Baby Bath + Stand"
+  },
+  {
+    "id": 28,
+    "category": "Bathing",
+    "categoryHe": "רחצה",
+    "name": "מושב לאמבטיה",
+    "model": "",
+    "whereFrom": "KSP",
+    "price": null,
+    "purchased": false,
+    "statusNote": "",
+    "notes": "תרכשי מאלי אקספרס שני צופים. אחרי הצופים, באיזה גיל 3-4 חודשים עוברים לדפני. מה שיש לי זה קקי, יש כאלה שווים יותר שראיתי שממליצים עליהם, אשלח לך",
+    "priority": "normal",
+    "nameHe": "מושב לאמבטיה",
+    "nameEn": "Bath Seat"
+  },
+  {
+    "id": 29,
+    "category": "Bathing",
+    "categoryHe": "רחצה",
+    "name": "סבון",
+    "model": "",
+    "whereFrom": "KSP",
+    "price": null,
+    "purchased": false,
+    "statusNote": "",
+    "notes": "ממליצה על ג'ונסון בייבי תרחיץ ושמפו מגע כותנה. זה סבון + שמפו באחד. בול לתינוקות. מה שלא יהיה ממליצה שלא לקנות את מוצרי או אייט",
+    "priority": "normal",
+    "nameHe": "סבון",
+    "nameEn": "Soap"
+  },
+  {
+    "id": 30,
+    "category": "Bathing",
+    "categoryHe": "רחצה",
+    "name": "שמפו",
+    "model": "",
+    "whereFrom": "KSP",
+    "price": null,
+    "purchased": false,
+    "statusNote": "",
+    "notes": "ראי סעיף מעלה",
+    "priority": "normal",
+    "nameHe": "שמפו",
+    "nameEn": "Shampoo"
+  },
+  {
+    "id": 31,
+    "category": "Bathing",
+    "categoryHe": "רחצה",
+    "name": "שמן",
+    "model": "",
+    "whereFrom": "KSP",
+    "price": null,
+    "purchased": false,
+    "statusNote": "",
+    "notes": "ממליצה על בלנאום. ניסיתי הפעם גם את האמול של ד\"ר פישר אבל הילדים שלי עם עור רגיש ורק הבלנאום זורם להם",
+    "priority": "normal",
+    "nameHe": "שמן",
+    "nameEn": "Body Oil"
+  },
+  {
+    "id": 32,
+    "category": "Bathing",
+    "categoryHe": "רחצה",
+    "name": "מדחום",
+    "model": "",
+    "whereFrom": "",
+    "price": null,
+    "purchased": false,
+    "statusNote": "",
+    "notes": "לא באמת צריך, לדעתי יש לי את שלי, תקחי. השתמשתי בו פעמים ספורות",
+    "priority": "normal",
+    "nameHe": "מדחום",
+    "nameEn": "Thermometer"
+  },
+  {
+    "id": 33,
+    "category": "Bathing",
+    "categoryHe": "רחצה",
+    "name": "2 מגבות רחצה",
+    "model": "",
+    "whereFrom": "KSP",
+    "price": 100,
+    "purchased": false,
+    "statusNote": "",
+    "notes": "תקני אחד ואח\"כ תקני מהשוברים/זיכויים עוד אחד. יש גם ב-KSP.",
+    "priority": "normal",
+    "nameHe": "2 מגבות רחצה",
+    "nameEn": "2 Bath Towels"
+  },
+  {
+    "id": 34,
+    "category": "Toiletries",
+    "categoryHe": "טאולטיקה",
+    "name": "חיתולים",
+    "model": "",
+    "whereFrom": "",
+    "price": null,
+    "purchased": false,
+    "statusNote": "",
+    "notes": "חיתולים זו ה-סוגיה של הילדים. בבית החולים בד\"כ יש האגיס. אני אישית שונאתתתתת את המבנה של האגיס. יושב רע על הילדים שלי. מאד אוהבת את הפמפרס פרימיום ויש עליהם הנחה קבועה במועדון מאמי של מעיין אדם. הבעיה: הם החליפו נוסחה ואחרי מידה 2 אני מרגישה שהם סופגים עכשיו פחות טוב מבעבר. חברות שלי עדיין מעדיפות אותם. אני ממידה 3 רוכשת להם של לייף (שעכשיו גם שיווקו חיתולים חדשים פרימיום אז אעדכן). לייף הם קצת יותר סינטטים שזה בעסה אבל עדיין סבבה. אל תקני בייביסיטר זה סינטטי ברמה רעה. יש גם את חיתולים של חברת טיטולים שהם סוג של האגיס בזול, הם הבק-אפ פלאן שלי.",
+    "priority": "normal",
+    "nameHe": "חיתולים",
+    "nameEn": "Diapers"
+  },
+  {
+    "id": 35,
+    "category": "Toiletries",
+    "categoryHe": "טאולטיקה",
+    "name": "משחת החתלה",
+    "model": "",
+    "whereFrom": "KSP",
+    "price": null,
+    "purchased": false,
+    "statusNote": "",
+    "notes": "לבנות - ממליצה על וולדה. למקרים ממש ממש קשים אז יש גם של מאמי קר. גם מוסטלה עובד טוב לבנות. לא לקנות את של ד\"ר פישר. הוא מעולה לבנים אבל נוראי לבנות כי הוא ממש כמו שכבת דיקט שנכנסת לתותה ואי אפשר לנקות",
+    "priority": "normal",
+    "nameHe": "משחת החתלה",
+    "nameEn": "Diaper Cream"
+  },
+  {
+    "id": 36,
+    "category": "Toiletries",
+    "categoryHe": "טאולטיקה",
+    "name": "משטח החתלה חד פעמי",
+    "model": "",
+    "whereFrom": "KSP",
+    "price": null,
+    "purchased": false,
+    "statusNote": "",
+    "notes": "אם את קונה משטח החתלה סיליקון לא הייתי רוכשת יותר מחבילה אחת",
+    "priority": "normal",
+    "nameHe": "משטח החתלה חד פעמי",
+    "nameEn": "Disposable Changing Pads"
+  },
+  {
+    "id": 37,
+    "category": "Toiletries",
+    "categoryHe": "טאולטיקה",
+    "name": "חיתולי טטרא",
+    "model": "",
+    "whereFrom": "",
+    "price": null,
+    "purchased": false,
+    "statusNote": "",
+    "notes": "אני אביא לך, אבל כשיהיו לך שוברים תקני לך גם חדשים כי לא כולם אצלי נשמרו מדהים. אביא לך כמה שהם מושלמים ונשמרו טוב להתחלה. כל היתר תקחי ממני לגן או כאלה למשטח משחקים וזה",
+    "priority": "normal",
+    "nameHe": "חיתולי טטרא",
+    "nameEn": "Muslin Cloths"
+  },
+  {
+    "id": 38,
+    "category": "Toiletries",
+    "categoryHe": "טאולטיקה",
+    "name": "משיף ציפורנים",
+    "model": "",
+    "whereFrom": "KSP",
+    "price": null,
+    "purchased": false,
+    "statusNote": "",
+    "notes": "אין צורך, תקני מספריים קטנות, אלמד אותך לגזור",
+    "priority": "normal",
+    "nameHe": "משיף ציפורנים",
+    "nameEn": "Nail File / Trimmer"
+  },
+  {
+    "id": 39,
+    "category": "Toiletries",
+    "categoryHe": "טאולטיקה",
+    "name": "מקלוני אוזניים בטיחותים",
+    "model": "",
+    "whereFrom": "",
+    "price": null,
+    "purchased": false,
+    "statusNote": "",
+    "notes": "לא מומלץ על ידי רופאים לנקות אוזניים. בכלל. אם השעווה יוצאת מהאוזן רק עם טטרה רטובה לנקות",
+    "priority": "normal",
+    "nameHe": "מקלוני אוזניים בטיחותים",
+    "nameEn": "Safety Ear Swabs"
+  },
+  {
+    "id": 40,
+    "category": "Toiletries",
+    "categoryHe": "טאולטיקה",
+    "name": "מד חום דיגיטלי",
+    "model": "",
+    "whereFrom": "",
+    "price": null,
+    "purchased": false,
+    "statusNote": "",
+    "notes": "מדחום רגיל כמו של המבוגרים, תקני את ההכי מהיר. שתדעי יש לי גם את ההוא של המצח, זה חרטה ואת לא תסמכי עליו בחיים",
+    "priority": "normal",
+    "nameHe": "מד חום דיגיטלי",
+    "nameEn": "Digital Thermometer"
+  },
+  {
+    "id": 41,
+    "category": "Toiletries",
+    "categoryHe": "טאולטיקה",
+    "name": "מברשת",
+    "model": "",
+    "whereFrom": "",
+    "price": null,
+    "purchased": false,
+    "statusNote": "",
+    "notes": "אין צורך בהתחלה. אחכ אפשר לקנות מסרק קטן",
+    "priority": "normal",
+    "nameHe": "מברשת",
+    "nameEn": "Brush"
+  },
+  {
+    "id": 42,
+    "category": "Toiletries",
+    "categoryHe": "טאולטיקה",
+    "name": "מסרק",
+    "model": "",
+    "whereFrom": "",
+    "price": null,
+    "purchased": false,
+    "statusNote": "",
+    "notes": "ראי סעיף מעלה",
+    "priority": "normal",
+    "nameHe": "מסרק",
+    "nameEn": "Comb"
+  },
+  {
+    "id": 43,
+    "category": "Toiletries",
+    "categoryHe": "טאולטיקה",
+    "name": "מרכך כביסה",
+    "model": "",
+    "whereFrom": "",
+    "price": null,
+    "purchased": false,
+    "statusNote": "",
+    "notes": "מרכך + ג'ל כביסה - מה שאמא קונה/את קונה צריך להיות אצל שתיכן זהה. שאם חלילה יש אלרגיה תוכללו לשלול את המרכך והג'ל. תבחרי מה שבא לך העיקר סנסטיב/היפואלרגני",
+    "priority": "normal",
+    "nameHe": "מרכך כביסה",
+    "nameEn": "Laundry Softener"
+  },
+  {
+    "id": 44,
+    "category": "Feeding",
+    "categoryHe": "אוכל",
+    "name": "2 בקבוקים ממותגים שונים",
+    "model": "",
+    "whereFrom": "",
+    "price": null,
+    "purchased": false,
+    "statusNote": "",
+    "notes": "את מקבלת בערכות לידה. אני ממליצה בחום על הייגן",
+    "priority": "normal",
+    "nameHe": "2 בקבוקים ממותגים שונים",
+    "nameEn": "2 Branded Bottles"
+  },
+  {
+    "id": 45,
+    "category": "Feeding",
+    "categoryHe": "אוכל",
+    "name": "מברשת לניקוי בקבוקים",
+    "model": "",
+    "whereFrom": "",
+    "price": null,
+    "purchased": false,
+    "statusNote": "",
+    "notes": "תקני סיליקון",
+    "priority": "normal",
+    "nameHe": "מברשת לניקוי בקבוקים",
+    "nameEn": "Bottle Cleaning Brush"
+  },
+  {
+    "id": 46,
+    "category": "Feeding",
+    "categoryHe": "אוכל",
+    "name": "סטרילטור",
+    "model": "",
+    "whereFrom": "",
+    "price": null,
+    "purchased": false,
+    "statusNote": "",
+    "notes": "תקני פושט למיקרוגל, לדעתי הכי טוב כי המתוכחמים והשווים תופסים ים מקום על השיש",
+    "priority": "normal",
+    "nameHe": "סטרילטור",
+    "nameEn": "Sterilizer"
+  },
+  {
+    "id": 47,
+    "category": "Feeding",
+    "categoryHe": "אוכל",
+    "name": "מחלק מנות",
+    "model": "",
+    "whereFrom": "",
+    "price": null,
+    "purchased": false,
+    "statusNote": "",
+    "notes": "תזמיני מאלי חחחחחחחחח ותוכלי לקחת גם ממני",
+    "priority": "normal",
+    "nameHe": "מחלק מנות",
+    "nameEn": "Formula Dispenser"
+  },
+  {
+    "id": 48,
+    "category": "Feeding",
+    "categoryHe": "אוכל",
+    "name": "2 מוצצים ממותגים שונים",
+    "model": "",
+    "whereFrom": "",
+    "price": null,
+    "purchased": false,
+    "statusNote": "",
+    "notes": "יש בערכות לידה + מביאה לך מלא חדשים בקופסה",
+    "priority": "normal",
+    "nameHe": "2 מוצצים ממותגים שונים",
+    "nameEn": "2 Branded Pacifiers"
+  },
+  {
+    "id": 49,
+    "category": "Feeding",
+    "categoryHe": "אוכל",
+    "name": "מעמד לייבוש בקבוקים",
+    "model": "",
+    "whereFrom": "",
+    "price": null,
+    "purchased": false,
+    "statusNote": "",
+    "notes": "לקנות רק אם את לא מניקה",
+    "priority": "normal",
+    "nameHe": "מעמד לייבוש בקבוקים",
+    "nameEn": "Bottle Drying Rack"
+  },
+  {
+    "id": 50,
+    "category": "For Mom",
+    "categoryHe": "לאמא",
+    "name": "משאבת הנקה",
+    "model": "",
+    "whereFrom": "",
+    "price": null,
+    "purchased": false,
+    "statusNote": "",
+    "notes": "נדבר על זה, זה חתיכת שיח",
+    "priority": "normal",
+    "nameHe": "משאבת הנקה",
+    "nameEn": "Breast Pump"
+  },
+  {
+    "id": 51,
+    "category": "Vitamins & Supplements",
+    "categoryHe": "ויטמינים",
+    "name": "ויטמין D",
+    "model": "",
+    "whereFrom": "",
+    "price": null,
+    "purchased": false,
+    "statusNote": "",
+    "notes": "איך שיוצאים מבית החולים צריך לתת ויטמין די כל יום",
+    "priority": "normal",
+    "nameHe": "ויטמין D",
+    "nameEn": "Vitamin D"
+  },
+  {
+    "id": 52,
+    "category": "Vitamins & Supplements",
+    "categoryHe": "ויטמינים",
+    "name": "ביוגאיה",
+    "model": "",
+    "whereFrom": "",
+    "price": null,
+    "purchased": false,
+    "statusNote": "",
+    "notes": "ממליצה מאד מאד מאד על ביוגאיה, זה יקר אז תחכו למבצעים ותרכשו ברגע שיש שני בקבוקים לפחות. יש בזה גם ויטמין די אז זה סוגר פינה",
+    "priority": "normal",
+    "nameHe": "ביוגאיה",
+    "nameEn": "BioGaia (Probiotic)"
+  },
+  {
+    "id": 53,
+    "category": "Vitamins & Supplements",
+    "categoryHe": "ויטמינים",
+    "name": "ליקצ'יק",
+    "model": "",
+    "whereFrom": "",
+    "price": null,
+    "purchased": false,
+    "statusNote": "",
+    "notes": "תקני רק אם הילדה מוגזת. אני מאד אוהבת את הלי'קצ'יק ועזר לי ממש. מה שבטוח לא לקנות סמיקול.",
+    "priority": "normal",
+    "nameHe": "ליקצ'יק",
+    "nameEn": "Lik'Chik (Gas Drops)"
+  },
+  {
+    "id": 54,
+    "category": "Other Expenses",
+    "categoryHe": "הוצאות אחרות",
+    "name": "דולה",
+    "model": "",
+    "whereFrom": "",
+    "price": 6800,
+    "purchased": false,
+    "statusNote": "",
+    "notes": "",
+    "priority": "normal",
+    "nameHe": "דולה",
+    "nameEn": "Doula"
+  },
+  {
+    "id": 55,
+    "category": "Other Expenses",
+    "categoryHe": "הוצאות אחרות",
+    "name": "צביעה לחדר",
+    "model": "",
+    "whereFrom": "",
+    "price": null,
+    "purchased": false,
+    "statusNote": "",
+    "notes": "",
+    "priority": "normal",
+    "nameHe": "צביעה לחדר",
+    "nameEn": "Room Painting"
+  }
+];
+
+  // ===== TRANSLATIONS =====
+  const i18n = {
+    en: {
+      appTitle: "Baby Shopping List",
+      loginTitle: "Login",
+      loginSubtitle: "Baby Shopping List",
+      loginBtn: "Login",
+      usernameLbl: "Username",
+      passwordLbl: "Password",
+      loginFillBoth: "Please fill in both fields",
+      invalidCreds: "Invalid credentials",
+      logout: "Logout",
+      searchPlaceholder: "Search items...",
+      allCategories: "All Categories",
+      allStores: "All Stores",
+      noStore: "(No store listed)",
+      allStatus: "All Status",
+      notPurchased: "Not Purchased",
+      purchased: "Purchased",
+      sortCategory: "Sort by Category",
+      sortName: "Sort by Name",
+      sortStatus: "Sort by Status",
+      sortPriority: "Sort by Priority",
+      addItem: "Add Item",
+      addNewItem: "Add New Item",
+      editItem: "Edit Item",
+      itemNameLbl: "Item Name",
+      categoryLbl: "Category",
+      modelLbl: "Model / Brand",
+      whereLbl: "Where to Buy",
+      priceLbl: "Price (₪)",
+      priorityLbl: "Priority",
+      notesLbl: "Notes",
+      cancel: "Cancel",
+      save: "Save",
+      deleteConfirm: "Are you sure you want to delete this item?",
+      deleteBtn: "Yes, Delete",
+      noItems: "No items to display",
+      noPrice: "No price",
+      totalEstimated: "Total Estimated",
+      purchasedLabel: "Purchased",
+      remaining: "Remaining",
+      noPriceYet: "No Price",
+      progressLabel: (pct) => `${pct}% of items purchased`,
+      statsLabel: (total, purchased) => `${purchased} / ${total} items`,
+      priorityHigh: "High",
+      priorityNormal: "Normal",
+      priorityLow: "Low",
+      nameRequired: "Item name is required",
+      categoryRequired: "Category is required",
+      itemUpdated: "Item updated successfully",
+      itemAdded: "Item added successfully",
+      itemDeleted: "Item deleted successfully",
+      failedLoad: "Failed to load items",
+      markPurchased: "Mark as purchased",
+      markNotPurchased: "Mark as not purchased",
+      edit: "Edit",
+      delete: "Delete"
+    },
+    he: {
+      appTitle: "רשימת קניות לתינוק",
+      loginTitle: "התחברות",
+      loginSubtitle: "רשימת קניות לתינוק",
+      loginBtn: "התחבר",
+      usernameLbl: "שם משתמש",
+      passwordLbl: "סיסמה",
+      loginFillBoth: "אנא מלא שני שדות",
+      invalidCreds: "פרטים שגויים",
+      logout: "התנתק",
+      searchPlaceholder: "חפש פריטים...",
+      allCategories: "כל הקטגוריות",
+      allStores: "כל החנויות",
+      noStore: "(לא מציינים חנות)",
+      allStatus: "כל הסטטוסים",
+      notPurchased: "לא רכוש",
+      purchased: "רכוש",
+      sortCategory: "מיין לפי קטגוריה",
+      sortName: "מיין לפי שם",
+      sortStatus: "מיין לפי סטטוס",
+      sortPriority: "מיין לפי עדיפות",
+      addItem: "הוסף פריט",
+      addNewItem: "הוסף פריט חדש",
+      editItem: "ערוך פריט",
+      itemNameLbl: "שם הפריט",
+      categoryLbl: "קטגוריה",
+      modelLbl: "דגם / מותג",
+      whereLbl: "היכן לקנות",
+      priceLbl: "מחיר (₪)",
+      priorityLbl: "עדיפות",
+      notesLbl: "הערות",
+      cancel: "ביטול",
+      save: "שמור",
+      deleteConfirm: "האם אתה בטוח שברצונך למחוק פריט זה?",
+      deleteBtn: "כן, מחק",
+      noItems: "אין פריטים להצגה",
+      noPrice: "אין מחיר",
+      totalEstimated: "סך הכל משוער",
+      purchasedLabel: "רכוש",
+      remaining: "נותר",
+      noPriceYet: "ללא מחיר",
+      progressLabel: (pct) => `${pct}% מהפריטים רוכשו`,
+      statsLabel: (total, purchased) => `${purchased} / ${total} פריטים`,
+      priorityHigh: "גבוה",
+      priorityNormal: "רגיל",
+      priorityLow: "נמוך",
+      nameRequired: "שם הפריט נדרש",
+      categoryRequired: "קטגוריה נדרשת",
+      itemUpdated: "הפריט עודכן בהצלחה",
+      itemAdded: "הפריט נוסף בהצלחה",
+      itemDeleted: "הפריט נמחק בהצלחה",
+      failedLoad: "כשל בטעינת פריטים",
+      markPurchased: "סמן כרכוש",
+      markNotPurchased: "סמן כלא רכוש",
+      edit: "ערוך",
+      delete: "מחק"
+    }
+  };
+
+  // ===== CATEGORY MAPPING =====
+  const categoryIcons = {
+    'Nursery': '🛏️',
+    'Stroller & Outing': '🛒',
+    'Car': '🚗',
+    'Initial Clothing': '👕',
+    'Bathing': '🛁',
+    'Toiletries': '🩴',
+    'Feeding': '🍼',
+    'For Mom': '👩',
+    'Vitamins & Supplements': '💊',
+    'Other Expenses': '💰'
+  };
+
+  const categoryHebrewNames = {
+    'Nursery': 'חדר',
+    'Stroller & Outing': 'טיול',
+    'Car': 'רכב',
+    'Initial Clothing': 'ביגוד ראשוני',
+    'Bathing': 'רחצה',
+    'Toiletries': 'טאולטיקה',
+    'Feeding': 'אוכל',
+    'For Mom': 'לאמא',
+    'Vitamins & Supplements': 'ויטמינים',
+    'Other Expenses': 'הוצאות אחרות'
+  };
+
+  // ===== MAIN APP =====
+  const app = {
+    lang: 'en',
+    items: [],
+    filteredItems: [],
+    editingId: null,
+    deleteId: null,
+
+    init() {
+      this.loadItems();
+      this.setupEventListeners();
+      this.updateUI();
+    },
+
+    loadItems() {
+      const stored = localStorage.getItem('babyShopItems');
+      if (stored) {
+        try {
+          this.items = JSON.parse(stored);
+        } catch (e) {
+          this.items = JSON.parse(JSON.stringify(INITIAL_DATA));
+          localStorage.setItem('babyShopItems', JSON.stringify(this.items));
+        }
+      } else {
+        this.items = JSON.parse(JSON.stringify(INITIAL_DATA));
+        localStorage.setItem('babyShopItems', JSON.stringify(this.items));
+      }
+    },
+
+    saveItems() {
+      localStorage.setItem('babyShopItems', JSON.stringify(this.items));
+    },
+
+    login() {
+      const username = document.getElementById('username').value.trim();
+      const password = document.getElementById('password').value.trim();
+      const errorEl = document.getElementById('loginError');
+
+      if (!username || !password) {
+        errorEl.textContent = this.t('loginFillBoth');
+        return;
+      }
+
+      if (username === 'admin' && password === 'baby2026') {
+        sessionStorage.setItem('babyShopAuth', 'true');
+        document.getElementById('loginOverlay').classList.add('hidden');
+        document.getElementById('header').classList.remove('hidden');
+        document.getElementById('priceSummaryBar').classList.remove('hidden');
+        document.getElementById('toolbar').classList.remove('hidden');
+        document.getElementById('mainContent').classList.remove('hidden');
+        this.updateUI();
+      } else {
+        errorEl.textContent = this.t('invalidCreds');
+      }
+    },
+
+    logout() {
+      sessionStorage.removeItem('babyShopAuth');
+      document.getElementById('username').value = '';
+      document.getElementById('password').value = '';
+      document.getElementById('loginError').textContent = '';
+      document.getElementById('loginOverlay').classList.remove('hidden');
+      document.getElementById('header').classList.add('hidden');
+      document.getElementById('priceSummaryBar').classList.add('hidden');
+      document.getElementById('toolbar').classList.add('hidden');
+      document.getElementById('mainContent').classList.add('hidden');
+    },
+
+    setLanguage(lang) {
+      this.lang = lang;
+      document.documentElement.dir = lang === 'he' ? 'rtl' : 'ltr';
+      document.getElementById('langEn').classList.toggle('active', lang === 'en');
+      document.getElementById('langHe').classList.toggle('active', lang === 'he');
+      this.updateUI();
+    },
+
+    t(key, ...args) {
+      let text = i18n[this.lang][key];
+      if (typeof text === 'function') {
+        return text(...args);
+      }
+      return text || key;
+    },
+
+    getItemName(item) {
+      if (this.lang === 'he') {
+        return item.nameHe || item.name;
+      }
+      return item.nameEn || item.name;
+    },
+
+    getCategoryName(cat) {
+      if (this.lang === 'he') {
+        return categoryHebrewNames[cat] || cat;
+      }
+      return cat;
+    },
+
+    getCategories() {
+      const cats = {};
+      this.items.forEach(item => {
+        if (!cats[item.category]) cats[item.category] = true;
+      });
+      return Object.keys(cats).sort();
+    },
+
+    getStores() {
+      const stores = {};
+      this.items.forEach(item => {
+        if (item.whereFrom && item.whereFrom.trim()) {
+          stores[item.whereFrom] = true;
+        }
+      });
+      return Object.keys(stores).sort();
+    },
+
+    applyFilters() {
+      const search = document.getElementById('searchInput').value.toLowerCase();
+      const category = document.getElementById('filterCategory').value;
+      const store = document.getElementById('filterStore').value;
+      const status = document.getElementById('filterStatus').value;
+      const sort = document.getElementById('sortBy').value;
+
+      this.filteredItems = this.items.filter(item => {
+        const name = this.getItemName(item).toLowerCase();
+        const searchMatch = !search || name.includes(search) || (item.notes && item.notes.toLowerCase().includes(search));
+        const categoryMatch = !category || item.category === category;
+        const storeMatch = !store || item.whereFrom === store;
+        let statusMatch = true;
+        if (status === 'purchased') statusMatch = item.purchased;
+        if (status === 'not-purchased') statusMatch = !item.purchased;
+        return searchMatch && categoryMatch && storeMatch && statusMatch;
+      });
+
+      if (sort === 'name') {
+        this.filteredItems.sort((a, b) => this.getItemName(a).localeCompare(this.getItemName(b)));
+      } else if (sort === 'status') {
+        this.filteredItems.sort((a, b) => b.purchased - a.purchased);
+      } else if (sort === 'priority') {
+        const priorityOrder = { high: 0, normal: 1, low: 2 };
+        this.filteredItems.sort((a, b) => priorityOrder[a.priority] - priorityOrder[b.priority]);
+      } else {
+        this.filteredItems.sort((a, b) => a.category.localeCompare(b.category));
+      }
+
+      this.renderItems();
+      this.updatePriceSummary();
+    },
+
+    updatePriceSummary() {
+      let totalPrice = 0, purchasedPrice = 0, noPriceCount = 0, purchasedCount = 0;
+
+      this.items.forEach(item => {
+        if (item.price === null || item.price === undefined || item.price === '') {
+          noPriceCount++;
+        } else {
+          totalPrice += parseFloat(item.price) || 0;
+          if (item.purchased) purchasedPrice += parseFloat(item.price) || 0;
+        }
+        if (item.purchased) purchasedCount++;
+      });
+
+      const remainingPrice = totalPrice - purchasedPrice;
+      const totalCount = this.items.length;
+      const progressPct = totalCount > 0 ? Math.round((purchasedCount / totalCount) * 100) : 0;
+
+      document.getElementById('totalValue').textContent = `₪${totalPrice}`;
+      document.getElementById('purchasedValue').textContent = `₪${purchasedPrice}`;
+      document.getElementById('remainingValue').textContent = `₪${remainingPrice}`;
+      document.getElementById('noPriceValue').textContent = noPriceCount;
+      document.getElementById('progressBarFill').style.width = progressPct + '%';
+      document.getElementById('progressLabel').textContent = this.t('progressLabel', progressPct);
+      document.getElementById('statsLabel').textContent = this.t('statsLabel', totalCount, purchasedCount);
+    },
+
+    renderItems() {
+      const container = document.getElementById('categoryContainer');
+      container.innerHTML = '';
+
+      if (this.filteredItems.length === 0) {
+        container.innerHTML = `<div class="empty-state"><div class="emoji-large">📭</div><p>${this.t('noItems')}</p></div>`;
+        return;
+      }
+
+      const grouped = {};
+      this.filteredItems.forEach(item => {
+        if (!grouped[item.category]) grouped[item.category] = [];
+        grouped[item.category].push(item);
+      });
+
+      const categories = this.getCategories().sort();
+      categories.forEach(cat => {
+        if (!grouped[cat]) return;
+
+        const items = grouped[cat];
+        const catPrice = items.reduce((sum, i) => sum + (i.price || 0), 0);
+        const icon = categoryIcons[cat] || '';
+        const catName = this.getCategoryName(cat);
+
+        const group = document.createElement('div');
+        group.className = 'category-group';
+        group.innerHTML = `
+          <div class="category-header" onclick="app.toggleCategory(this)">
+            <span>${icon}</span>
+            <h2>${catName}</h2>
+            <span class="category-count">${items.length}</span>
+            <span class="category-price">₪${catPrice}</span>
+            <span class="collapse-arrow">▼</span>
+          </div>
+          <div class="items-grid"></div>
+        `;
+
+        const grid = group.querySelector('.items-grid');
+        items.forEach(item => {
+          const card = this.createItemCard(item);
+          grid.appendChild(card);
+        });
+
+        container.appendChild(group);
+      });
+    },
+
+    createItemCard(item) {
+      const card = document.createElement('div');
+      card.className = 'item-card' + (item.purchased ? ' purchased' : '');
+      const itemName = this.getItemName(item);
+      const priceTxt = item.price ? `₪${item.price}` : this.t('noPrice');
+      const priceClass = item.price ? '' : ' no-price';
+      const priorityBadge = this.t('priority' + item.priority.charAt(0).toUpperCase() + item.priority.slice(1));
+
+      card.innerHTML = `
+        <div class="item-checkbox">
+          <input type="checkbox" ${item.purchased ? 'checked' : ''} onchange="app.togglePurchased(${item.id})">
+        </div>
+        <div class="item-body">
+          <div class="item-name">${itemName}</div>
+          <div class="item-meta">
+            <span class="price-tag${priceClass}">${priceTxt}</span>
+            <span class="priority-badge priority-${item.priority}">${priorityBadge}</span>
+            ${item.model ? `<span>📦 ${item.model}</span>` : ''}
+            ${item.whereFrom ? `<span>🏪 ${item.whereFrom}</span>` : ''}
+          </div>
+          ${item.statusNote ? `<div class="item-notes"><strong>Note:</strong> ${item.statusNote}</div>` : ''}
+          ${item.notes ? `<div class="item-notes">${item.notes}</div>` : ''}
+        </div>
+        <div class="item-actions">
+          <button class="btn btn-sm btn-outline" onclick="app.openEditModal(${item.id})" title="${this.t('edit')}">${this.t('edit')}</button>
+          <button class="btn btn-sm btn-danger" onclick="app.openDeleteConfirm(${item.id})" title="${this.t('delete')}">${this.t('delete')}</button>
+        </div>
+      `;
+      return card;
+    },
+
+    toggleCategory(header) {
+      header.parentElement.classList.toggle('collapsed');
+    },
+
+    togglePurchased(id) {
+      const item = this.items.find(i => i.id === id);
+      if (item) {
+        item.purchased = !item.purchased;
+        this.saveItems();
+        this.applyFilters();
+      }
+    },
+
+    openAddModal() {
+      this.editingId = null;
+      document.getElementById('itemModalTitle').textContent = this.t('addNewItem');
+      document.getElementById('itemName').value = '';
+      document.getElementById('itemCategory').value = '';
+      document.getElementById('itemModel').value = '';
+      document.getElementById('itemWhere').value = '';
+      document.getElementById('itemPrice').value = '';
+      document.getElementById('itemPriority').value = 'normal';
+      document.getElementById('itemNotes').value = '';
+      document.getElementById('itemNameRequired').textContent = '';
+      document.getElementById('itemCategoryRequired').textContent = '';
+      this.populateCategories();
+      document.getElementById('itemModalOverlay').classList.remove('hidden');
+    },
+
+    openEditModal(id) {
+      const item = this.items.find(i => i.id === id);
+      if (!item) return;
+
+      this.editingId = id;
+      document.getElementById('itemModalTitle').textContent = this.t('editItem');
+      document.getElementById('itemName').value = item.name;
+      document.getElementById('itemCategory').value = item.category;
+      document.getElementById('itemModel').value = item.model || '';
+      document.getElementById('itemWhere').value = item.whereFrom || '';
+      document.getElementById('itemPrice').value = item.price || '';
+      document.getElementById('itemPriority').value = item.priority || 'normal';
+      document.getElementById('itemNotes').value = item.notes || '';
+      document.getElementById('itemNameRequired').textContent = '';
+      document.getElementById('itemCategoryRequired').textContent = '';
+      this.populateCategories();
+      document.getElementById('itemModalOverlay').classList.remove('hidden');
+    },
+
+    closeItemModal() {
+      document.getElementById('itemModalOverlay').classList.add('hidden');
+      this.editingId = null;
+    },
+
+    populateCategories() {
+      const select = document.getElementById('itemCategory');
+      const current = select.value;
+      select.innerHTML = '';
+      this.getCategories().forEach(cat => {
+        const opt = document.createElement('option');
+        opt.value = cat;
+        opt.textContent = this.getCategoryName(cat);
+        select.appendChild(opt);
+      });
+      select.value = current;
+    },
+
+    saveItem() {
+      const name = document.getElementById('itemName').value.trim();
+      const category = document.getElementById('itemCategory').value;
+      const nameErr = document.getElementById('itemNameRequired');
+      const catErr = document.getElementById('itemCategoryRequired');
+
+      nameErr.textContent = '';
+      catErr.textContent = '';
+
+      if (!name) {
+        nameErr.textContent = this.t('nameRequired');
+        return;
+      }
+      if (!category) {
+        catErr.textContent = this.t('categoryRequired');
+        return;
+      }
+
+      const itemData = {
+        category: category,
+        categoryHe: categoryHebrewNames[category] || category,
+        name: name,
+        nameHe: name,
+        nameEn: name,
+        model: document.getElementById('itemModel').value,
+        whereFrom: document.getElementById('itemWhere').value,
+        price: document.getElementById('itemPrice').value ? parseFloat(document.getElementById('itemPrice').value) : null,
+        priority: document.getElementById('itemPriority').value,
+        notes: document.getElementById('itemNotes').value,
+        purchased: false,
+        statusNote: ''
+      };
+
+      if (this.editingId) {
+        const item = this.items.find(i => i.id === this.editingId);
+        if (item) {
+          Object.assign(item, itemData);
+          this.showToast(this.t('itemUpdated'), 'success');
+        }
+      } else {
+        const maxId = Math.max(0, ...this.items.map(i => i.id));
+        this.items.push({ id: maxId + 1, ...itemData });
+        this.showToast(this.t('itemAdded'), 'success');
+      }
+
+      this.saveItems();
+      this.closeItemModal();
+      this.applyFilters();
+    },
+
+    openDeleteConfirm(id) {
+      this.deleteId = id;
+      document.getElementById('confirmMessage').textContent = this.t('deleteConfirm');
+      document.getElementById('confirmOverlay').classList.remove('hidden');
+    },
+
+    confirmDelete() {
+      if (this.deleteId) {
+        this.items = this.items.filter(i => i.id !== this.deleteId);
+        this.saveItems();
+        this.deleteId = null;
+        document.getElementById('confirmOverlay').classList.add('hidden');
+        this.showToast(this.t('itemDeleted'), 'success');
+        this.applyFilters();
+      }
+    },
+
+    cancelDelete() {
+      this.deleteId = null;
+      document.getElementById('confirmOverlay').classList.add('hidden');
+    },
+
+    showToast(message, type) {
+      const container = document.getElementById('toastContainer');
+      const toast = document.createElement('div');
+      toast.className = 'toast ' + type;
+      toast.textContent = message;
+      container.appendChild(toast);
+      setTimeout(() => toast.remove(), 3000);
+    },
+
+    updateUI() {
+      document.getElementById('appTitle').textContent = this.t('appTitle');
+      document.getElementById('loginTitle').textContent = this.t('loginTitle');
+      document.getElementById('loginSubtitle').textContent = this.t('loginSubtitle');
+      document.getElementById('loginBtn').textContent = this.t('loginBtn');
+      document.getElementById('usernameLbl').textContent = this.t('usernameLbl');
+      document.getElementById('passwordLbl').textContent = this.t('passwordLbl');
+      document.getElementById('logoutBtn').textContent = this.t('logout');
+      document.getElementById('searchInput').placeholder = this.t('searchPlaceholder');
+
+      const cats = this.getCategories();
+      const catSelect = document.getElementById('filterCategory');
+      catSelect.innerHTML = `<option value="">${this.t('allCategories')}</option>`;
+      cats.forEach(cat => {
+        const opt = document.createElement('option');
+        opt.value = cat;
+        opt.textContent = this.getCategoryName(cat);
+        catSelect.appendChild(opt);
+      });
+
+      const stores = this.getStores();
+      const storeSelect = document.getElementById('filterStore');
+      storeSelect.innerHTML = `<option value="">${this.t('allStores')}</option>`;
+      stores.forEach(store => {
+        const opt = document.createElement('option');
+        opt.value = store;
+        opt.textContent = store;
+        storeSelect.appendChild(opt);
+      });
+
+      document.getElementById('filterStatus').innerHTML = `
+        <option value="">${this.t('allStatus')}</option>
+        <option value="not-purchased">${this.t('notPurchased')}</option>
+        <option value="purchased">${this.t('purchased')}</option>
+      `;
+
+      document.getElementById('sortBy').innerHTML = `
+        <option value="category">${this.t('sortCategory')}</option>
+        <option value="name">${this.t('sortName')}</option>
+        <option value="status">${this.t('sortStatus')}</option>
+        <option value="priority">${this.t('sortPriority')}</option>
+      `;
+
+      document.getElementById('addItemBtn').textContent = this.t('addItem');
+      document.getElementById('totalLabel').textContent = this.t('totalEstimated');
+      document.getElementById('purchasedLabel').textContent = this.t('purchasedLabel');
+      document.getElementById('remainingLabel').textContent = this.t('remaining');
+      document.getElementById('noPriceLabel').textContent = this.t('noPriceYet');
+      document.getElementById('itemNameLbl').textContent = this.t('itemNameLbl');
+      document.getElementById('categoryLbl').textContent = this.t('categoryLbl');
+      document.getElementById('modelLbl').textContent = this.t('modelLbl');
+      document.getElementById('whereLbl').textContent = this.t('whereLbl');
+      document.getElementById('priceLbl').textContent = this.t('priceLbl');
+      document.getElementById('priorityLbl').textContent = this.t('priorityLbl');
+      document.getElementById('notesLbl').textContent = this.t('notesLbl');
+      document.getElementById('cancelBtn').textContent = this.t('cancel');
+      document.getElementById('saveBtn').textContent = this.t('save');
+      document.getElementById('confirmDeleteBtn').textContent = this.t('deleteBtn');
+      document.getElementById('priorityLow').textContent = this.t('priorityLow');
+      document.getElementById('priorityNormal').textContent = this.t('priorityNormal');
+      document.getElementById('priorityHigh').textContent = this.t('priorityHigh');
+
+      this.applyFilters();
+    },
+
+    setupEventListeners() {
+      document.getElementById('username').addEventListener('keypress', (e) => {
+        if (e.key === 'Enter') this.login();
+      });
+      document.getElementById('password').addEventListener('keypress', (e) => {
+        if (e.key === 'Enter') this.login();
+      });
+    }
+  };
+
+  // Check if already authenticated
+  if (sessionStorage.getItem('babyShopAuth')) {
+    document.getElementById('loginOverlay').classList.add('hidden');
+    document.getElementById('header').classList.remove('hidden');
+    document.getElementById('priceSummaryBar').classList.remove('hidden');
+    document.getElementById('toolbar').classList.remove('hidden');
+    document.getElementById('mainContent').classList.remove('hidden');
+  }
+
+  app.init();
+</script>
+
+</body>
+</html>
